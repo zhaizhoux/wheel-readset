@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wheel-readset"
+version = "0.1.0"
+description = "Verify that a built wheel contains the data files your local agent smoke test opened."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+authors = [{name = "zhaizhoux"}]
+
+[project.scripts]
+wheel-readset = "wheel_readset.cli:main"
+
+[project.urls]
+Source = "https://github.com/zhaizhoux/wheel-readset"
+
+[tool.setuptools]
+packages = ["wheel_readset"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
