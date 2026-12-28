@@ -31,17 +31,21 @@ def trace(root, script, argv, patterns):
         try:
             requested = Path(os.fsdecode(raw))
             path = Path(os.path.abspath(requested))
-            if not path.is_relative_to(root) or path.suffix.lower() in CODE:
+            if path.suffix.lower() in CODE:
                 return
-            relative = path.relative_to(root)
+            # A runner or IDE may spell an ancestor using a short name or directory alias.
+            resolved = requested.resolve(strict=True)
+            if not resolved.is_relative_to(root):
+                return
+            logical = (
+                path if path.is_relative_to(root) and ".." not in requested.parts else resolved
+            )
+            relative = logical.relative_to(root)
             name = relative.as_posix()
             if any(
                 part == "__pycache__" or part.endswith((".egg-info", ".dist-info"))
                 for part in relative.parts
             ) or (patterns and not any(fnmatch.fnmatchcase(name, pat) for pat in patterns)):
-                return
-            resolved = requested.resolve(strict=True)
-            if not resolved.is_relative_to(root):
                 return
             info = resolved.stat()
         except (OSError, RuntimeError, ValueError):

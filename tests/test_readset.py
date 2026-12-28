@@ -134,6 +134,22 @@ class ReadsetTests(unittest.TestCase):
         self.assertEqual(self.record(), 1)
         self.assertEqual(list(read_manifest(self.out)), ["test_agent/review prompt.md"])
 
+    def test_import_root_accessed_through_directory_alias(self):
+        alias = self.base / "alternative"
+        if os.name == "nt":
+            import _winapi
+
+            _winapi.CreateJunction(str(self.root), str(alias))
+        else:
+            alias.symlink_to(self.root, target_is_directory=True)
+        self.script.write_text(
+            "from pathlib import Path\n"
+            + f"Path({str(alias / 'test_agent' / self.resource.name)!r}).read_bytes()\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.record(), 1)
+        self.assertEqual(list(read_manifest(self.out)), ["test_agent/review prompt.md"])
+
     def test_failed_smoke_leaves_last_successful_receipt_intact(self):
         self.record()
         old = self.out.read_bytes()
